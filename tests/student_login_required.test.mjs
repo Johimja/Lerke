@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+const root = new URL('..', import.meta.url).pathname;
+const html = readFileSync(join(root, 'apps/bingo/student.html'), 'utf8');
+assert.match(html, /function requireStudentLogin\(/);
+const j = html.slice(html.indexOf('async function joinLiveSessionByCode('));
+assert.ok(j.indexOf('requireStudentLogin()') < j.indexOf('initSupabaseJoin()'), 'login gate before join');
+const init = html.slice(html.indexOf('async function initSupabaseJoin('), html.indexOf('async function joinBingoSessionWithRecovery('));
+assert.match(init, /requireStudentLogin\(\)/);
+assert.ok(init.indexOf('requireStudentLogin()') < init.indexOf('joinBingoSessionWithRecovery()'));
+console.log('student_login_required ok');

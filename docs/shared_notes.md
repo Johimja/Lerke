@@ -44,6 +44,19 @@ Next tool planned: **Lerke Quiz** (after Bingo is stable).
 
 ---
 
+### 2026-12-21 — Automated: Require login for live join (Tier 1)
+
+**What was done:**
+
+- `apps/bingo/student.html`: added `requireStudentLogin()`; `joinLiveSessionByCode` and `initSupabaseJoin` now refuse to join unless `currentStudentProfile` exists, showing a Norwegian message with a link to the portal login. Client-side gate only.
+- Added `tests/student_login_required.test.mjs`. Full test suite green.
+
+**Not done / caveat:** Server side (`join_bingo_session` RPC) still accepts anonymous auth sessions; enforcing it needs a SQL patch and Supabase MCP was not authenticated in this run. Anonymous Supabase sign-in is still used only as a transport session.
+
+**Next task:** Server-side enforcement (reject `join_bingo_session` without a student profile; apply via Supabase), or Avatar-10 hair sheet.
+
+---
+
 ### 2026-08-15 — Automated: Paid avatar color changes (Avatar-9)
 
 **What was done:**
@@ -547,7 +560,7 @@ Three providers selectable in a dropdown:
 - [x] **End-of-round Speed Podium** — displayed in bingo celebration overlay, top 3 by avg response time ✅
 - [x] **Single-code student login** — `login_code` (6-char, globally unique) replaces class code + student code. Login is now: one code + PIN. Students can also change their own PIN. SQL: v11. ✅
 - [x] **Email/password association** — logged-in students can link an email + password to their account. Option hidden once linked. Password reset via login_code + PIN. ✅
-- [ ] **Phase out anonymous join** — login required for all students
+- [x] **Phase out anonymous join** — client-side login gate in student.html ✅ (server-side RPC enforcement still TODO)
 
 ### Tier 2 — Identity & Progression
 

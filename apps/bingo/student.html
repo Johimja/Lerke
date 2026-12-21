@@ -614,6 +614,19 @@ function applySessionSettings(sessionRow){
   }
   throw new Error('Ukjent spilltype for denne økten.');
 }
+function requireStudentLogin(){
+  if(currentStudentProfile) return true;
+  const note=document.getElementById('join-note');
+  setJoinNote('Du må logge inn som elev før du kan bli med i live-spillet. Gå til forsiden og logg inn med innloggingskode og PIN.',true);
+  if(note&&!note.querySelector('a')){
+    const a=document.createElement('a');
+    a.href='../../index.html';
+    a.textContent=' Gå til innlogging';
+    a.style.color='#5b8dee';
+    note.appendChild(a);
+  }
+  return false;
+}
 async function fetchJoinableSession(code){
   await ensureStudentSupabase();
   await loadCurrentStudentProfile();
@@ -639,6 +652,10 @@ async function joinLiveSessionByCode(code){
   setJoinBusy(true);
   try{
     const sessionRow=await fetchJoinableSession(normalized);
+    if(!requireStudentLogin()){
+      showJoinPanel();
+      return;
+    }
     if(!sessionRow?.id) throw new Error('Fant ikke økten.');
     liveSessionId=sessionRow.id;
     joinCode=sessionRow.join_code||normalized;
@@ -669,6 +686,7 @@ async function initSupabaseJoin(){
   try{
     await ensureStudentSupabase();
     await loadCurrentStudentProfile();
+    if(!requireStudentLogin()) return false;
     participantRecord=await joinBingoSessionWithRecovery();
     // Sync liveSessionId to the actual session the participant was placed in.
     // Corrects stale session UUIDs cached in the URL from a previous session.
