@@ -44,6 +44,18 @@ Next tool planned: **Lerke Quiz** (after Bingo is stable).
 
 ---
 
+### 2026-12-22 — Automated: Server-side login enforcement patch written (v22, NOT applied)
+
+**What was done:**
+
+- Added `supabase/sql/archive/Patches/supabase_bingo_v22_require_student_login_join.sql`: renames the live `join_bingo_session` to `join_bingo_session_impl` (revoked from clients) and recreates `join_bingo_session` as a guard that requires an active linked student profile (same join as `get_current_student_profile`), then delegates. Idempotent; independent of v3/v4 body.
+
+**Not done:** Supabase MCP sign-in was refused, so the patch is **not applied**. Atle must run it in the SQL editor (or re-authorize Supabase), then tick the Tier 1 item and add v22 to the SQL chain. Until then enforcement is client-side only.
+
+**Next task:** Apply v22 (needs Supabase), then Avatar-10 hair sheet.
+
+---
+
 ### 2026-12-21 — Automated: Require login for live join (Tier 1)
 
 **What was done:**
@@ -560,7 +572,7 @@ Three providers selectable in a dropdown:
 - [x] **End-of-round Speed Podium** — displayed in bingo celebration overlay, top 3 by avg response time ✅
 - [x] **Single-code student login** — `login_code` (6-char, globally unique) replaces class code + student code. Login is now: one code + PIN. Students can also change their own PIN. SQL: v11. ✅
 - [x] **Email/password association** — logged-in students can link an email + password to their account. Option hidden once linked. Password reset via login_code + PIN. ✅
-- [x] **Phase out anonymous join** — client-side login gate in student.html ✅ (server-side RPC enforcement still TODO)
+- [x] **Phase out anonymous join** — client-side login gate in student.html ✅ (server-side patch v22 written, awaiting apply in Supabase)
 
 ### Tier 2 — Identity & Progression
 
