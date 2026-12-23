@@ -323,6 +323,7 @@ html{scroll-behavior:smooth}
 .lerke-avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:900;font-family:'Raleway',sans-serif;color:#fff;flex-shrink:0;position:relative;user-select:none}
 .lerke-avatar-sprite{display:inline-block;position:relative;border-radius:6px;overflow:hidden;flex-shrink:0;user-select:none}
 .avatar-layer{position:absolute;top:0;left:0;width:100%;height:100%;background-image:url('media/avatar_faceshapes.png');background-repeat:no-repeat}
+.avatar-hair-layer{position:absolute;top:0;left:0;width:100%;height:100%;background-image:url('media/avatar_hair.png');background-repeat:no-repeat}
 .avatar-acc-layer{position:absolute;top:0;left:0;width:100%;height:100%;background-image:url('media/avatar_head_accessories.png');background-repeat:no-repeat}
 .avatar-tinted-layer{position:absolute;top:0;left:0;width:100%;height:100%}
 .avatar-header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
@@ -1069,6 +1070,29 @@ const AVATAR_ITEM_CATALOGUE=[
 ];
 // Sheet: media/avatar_head_accessories.png  1024×1280  4 cols × 5 rows  256×256/cell
 // All accessories are free in this layer (xp costs added in Avatar-8 SQL migration)
+// Sheet: media/avatar_hair.png  1024×1280  4 cols × 5 rows  256×256/cell (drawn behind face)
+const HAIR_CATALOGUE=[
+  {key:'hair_none',label:'Ingen',cat:'hair',col:0,row:0,xp:0},
+  {key:'hair_short',label:'Kort',cat:'hair',col:1,row:0,xp:0},
+  {key:'hair_buzz',label:'Snauet',cat:'hair',col:2,row:0,xp:0},
+  {key:'hair_bob',label:'Bob',cat:'hair',col:3,row:0,xp:50},
+  {key:'hair_long',label:'Langt',cat:'hair',col:0,row:1,xp:50},
+  {key:'hair_ponytail',label:'Hestehale',cat:'hair',col:1,row:1,xp:50},
+  {key:'hair_braids',label:'Fletter',cat:'hair',col:2,row:1,xp:75},
+  {key:'hair_afro',label:'Afro',cat:'hair',col:3,row:1,xp:200},
+  {key:'hair_curly',label:'Krøller',cat:'hair',col:0,row:2,xp:100},
+  {key:'hair_spiky',label:'Piggete',cat:'hair',col:1,row:2,xp:100},
+  {key:'hair_mohawk',label:'Hanekam',cat:'hair',col:2,row:2,xp:150},
+  {key:'hair_bun',label:'Knute',cat:'hair',col:3,row:2,xp:75},
+  {key:'hair_pigtails',label:'Tutter',cat:'hair',col:0,row:3,xp:75},
+  {key:'hair_topknot',label:'Toppknute',cat:'hair',col:1,row:3,xp:75},
+  {key:'hair_bangs',label:'Pannelugg',cat:'hair',col:2,row:3,xp:50},
+  {key:'hair_sidepart',label:'Sideskill',cat:'hair',col:3,row:3,xp:50},
+  {key:'hair_pompadour',label:'Tupé',cat:'hair',col:0,row:4,xp:100},
+  {key:'hair_wild',label:'Villt',cat:'hair',col:1,row:4,xp:150},
+  {key:'hair_bowl',label:'Mansjettsveis',cat:'hair',col:2,row:4,xp:50},
+  {key:'hair_cloud',label:'Hårsky',cat:'hair',col:3,row:4,xp:250},
+];
 const ACCESSORY_CATALOGUE=[
   {key:'acc_none',       label:'Ingen',          cat:'acc', col:0,row:0,xp:0},
   {key:'acc_crown',      label:'Krone',           cat:'acc', col:1,row:0,xp:300},
@@ -1092,17 +1116,18 @@ const ACCESSORY_CATALOGUE=[
   {key:'acc_bunny_ears', label:'Kaninører',       cat:'acc', col:3,row:4,xp:100},
 ];
 
-let pendingAvatar={head:'head_basic',acc:'acc_none',skinColor:null};
+let pendingAvatar={head:'head_basic',acc:'acc_none',hair:'hair_none',skinColor:null};
 let currentShopTab='head';
 
 function _itemByKey(key){
-  return AVATAR_ITEM_CATALOGUE.find(i=>i.key===key)||ACCESSORY_CATALOGUE.find(i=>i.key===key);
+  return AVATAR_ITEM_CATALOGUE.find(i=>i.key===key)||ACCESSORY_CATALOGUE.find(i=>i.key===key)||HAIR_CATALOGUE.find(i=>i.key===key);
 }
 function normalizeAvatarData(avatarData){
   const head=AVATAR_ITEM_CATALOGUE.find(i=>i.key===(avatarData&&avatarData.head))?avatarData.head:'head_basic';
   const acc=ACCESSORY_CATALOGUE.find(i=>i.key===(avatarData&&avatarData.acc))?avatarData.acc:'acc_none';
   const skinColor=(avatarData&&avatarData.skinColor&&/^#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?$/.test(avatarData.skinColor))?avatarData.skinColor:null;
-  return {head,acc,skinColor};
+  const hair=HAIR_CATALOGUE.find(i=>i.key===(avatarData&&avatarData.hair))?avatarData.hair:'hair_none';
+  return {head,acc,hair,skinColor};
 }
 
 function _spriteStyle(col,row,size){
@@ -1122,6 +1147,12 @@ function renderSingleAccSprite(col,row,size){
   `</span>`;
 }
 
+function renderSingleHairSprite(col,row,size){
+  return `<span class="lerke-avatar-sprite" style="width:${size}px;height:${size}px">`+
+    `<span class="avatar-hair-layer" style="${_spriteStyle(col,row,size)}"></span>`+
+  `</span>`;
+}
+
 function renderAvatarCircle(avatarData,name,size){
   size=size||36;
   if(avatarData&&avatarData.head){
@@ -1129,6 +1160,7 @@ function renderAvatarCircle(avatarData,name,size){
     const h=AVATAR_ITEM_CATALOGUE.find(i=>i.key===normalized.head)||AVATAR_ITEM_CATALOGUE[0];
     const a=ACCESSORY_CATALOGUE.find(i=>i.key===normalized.acc);
     const skinColor=normalized.skinColor;
+    const hr=HAIR_CATALOGUE.find(i=>i.key===normalized.hair);
     let faceLayer;
     if(skinColor){
       const bsW=Math.round(1024*(size/256));const bsH=Math.round(1280*(size/256));
@@ -1139,7 +1171,9 @@ function renderAvatarCircle(avatarData,name,size){
     }
     let accLayer='';
     if(a&&a.key!=='acc_none') accLayer=`<span class="avatar-acc-layer" style="${_spriteStyle(a.col,a.row,size)}"></span>`;
-    return `<span class="lerke-avatar-sprite" style="width:${size}px;height:${size}px">${faceLayer}${accLayer}</span>`;
+    let hairLayer='';
+    if(hr&&hr.key!=='hair_none') hairLayer=`<span class="avatar-hair-layer" style="${_spriteStyle(hr.col,hr.row,size)}"></span>`;
+    return `<span class="lerke-avatar-sprite" style="width:${size}px;height:${size}px">${hairLayer}${faceLayer}${accLayer}</span>`;
   }
   // legacy fallback (old color/accessory format)
   const LEGACY_COLORS=['#e85d75','#f5934e','#f2c94c','#6fcf97','#56b4e9','#bb6bd9'];
@@ -1179,6 +1213,7 @@ function renderAvatarShop(){
   const tabsHtml=`<div class="avatar-shop-tabs">`+
     `<div class="avatar-shop-tab${currentShopTab==='head'?' active':''}" onclick="setShopTab('head')">Hode</div>`+
     `<div class="avatar-shop-tab${currentShopTab==='acc'?' active':''}" onclick="setShopTab('acc')">Tilbehør</div>`+
+    `<div class="avatar-shop-tab${currentShopTab==='hair'?' active':''}" onclick="setShopTab('hair')">Hår</div>`+
     `<div class="avatar-shop-tab${currentShopTab==='color'?' active':''}" onclick="setShopTab('color')">Farge</div>`+
   `</div>`;
   let bodyHtml;
@@ -1196,13 +1231,13 @@ function renderAvatarShop(){
       (pendingAvatar.skinColor?`<button class="avatar-shop-btn s-equip" style="margin-top:4px" onclick="clearAvatarColor()">Fjern farge (gratis)</button>`:'')+
     `</div>`;
   }else{
-    const catalogue=currentShopTab==='acc'?ACCESSORY_CATALOGUE:AVATAR_ITEM_CATALOGUE;
+    const catalogue=currentShopTab==='acc'?ACCESSORY_CATALOGUE:currentShopTab==='hair'?HAIR_CATALOGUE:AVATAR_ITEM_CATALOGUE;
     const itemsHtml=catalogue.map(item=>{
       const isFree=item.xp===0;
       const isOwned=isFree||unlocked.includes(item.key);
       const isEquipped=pendingAvatar[item.cat]===item.key;
       const canAfford=xp>=item.xp;
-      const preview=item.cat==='acc'?renderSingleAccSprite(item.col,item.row,52):renderSingleSprite(item.col,item.row,52);
+      const preview=item.cat==='acc'?renderSingleAccSprite(item.col,item.row,52):item.cat==='hair'?renderSingleHairSprite(item.col,item.row,52):renderSingleSprite(item.col,item.row,52);
       let btnClass,btnLabel;
       if(isEquipped){btnClass='s-equipped';btnLabel='Ibrukt';}
       else if(isOwned){btnClass='s-equip';btnLabel='Bruk';}

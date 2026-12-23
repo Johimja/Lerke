@@ -44,6 +44,22 @@ Next tool planned: **Lerke Quiz** (after Bingo is stable).
 
 ---
 
+### 2026-12-23 — Automated: Hair layer (Avatar-10)
+
+**What was done:**
+
+- `tools/generate_avatar_hair.py` → `media/avatar_hair.png` (1024×1280, 4×5 grid, 20 white-on-transparent styles incl. `hair_none`). Hair is drawn **behind** the face layer, so only the part outside the head silhouette shows.
+- `index.html`: `HAIR_CATALOGUE` (XP 0–250), new "Hår" shop tab, `avatar_data.hair` normalized/saved, render order hair → face → accessory.
+- `apps/bingo/teacher.html`: `HAIR_CATALOGUE_T` + hair layer in `renderAvatarCircleT`.
+- SQL: `supabase_bingo_v23_avatar_hair_costs_patch.sql` (full `get_avatar_item_cost` incl. all head/acc/hair keys) + fresh-install file updated. **NOT APPLIED** — Supabase MCP still refused sign-in. Until v22 and v23 are run in the SQL editor, hair purchases of paid items fail server-side (free ones: none/short/buzz work) and `join_bingo_session` is client-gated only.
+- `tests/avatar_hair_layer.test.mjs` added; full suite green.
+
+**Caveats:** Hair art is simple programmatic shapes and has only been eyeballed against the face sheet (white-on-white, so mostly the outer outline shows); a few styles (bangs, bowl) have flat edges worth polishing. Hair colour tinting (`hairColor`) not done yet.
+
+**Next task:** (1) Atle: re-authorize Supabase, apply v22 + v23. (2) Avatar-11 eyes/glasses sheet, or hair colour tinting.
+
+---
+
 ### 2026-12-22 — Automated: Server-side login enforcement patch written (v22, NOT applied)
 
 **What was done:**
@@ -273,7 +289,7 @@ Next tool planned: **Lerke Quiz** (after Bingo is stable).
 - [ ] **Avatar-7: renderer refactor for layered assets** — move avatar metadata/rendering into a small shared JS helper or carefully duplicated constants so `index.html` and `teacher.html` do not drift. Render multiple sprite layers in order.
 - [ ] **Avatar-8: head accessories shop** — add prop item metadata, XP costs, purchase/equip logic, persistence in `avatar_data.accessory`, and teacher display support.
 - [ ] **Avatar-9: paid color changes** — add SQL RPC for color-change purchases, UI color slider/picker, per-save XP deduction, and canvas/CSS recoloring. Start with base silhouette color only, then add hair/prop colors after layered props exist.
-- [ ] **Avatar-10: hair sheet** — generate and integrate about 20 hair silhouettes: 5 feminine-coded, 5 masculine-coded, 10 neutral/strange. Treat labels as style names, not gender restrictions.
+- [x] **Avatar-10: hair sheet** (v23 SQL pending apply) — generate and integrate about 20 hair silhouettes: 5 feminine-coded, 5 masculine-coded, 10 neutral/strange. Treat labels as style names, not gender restrictions.
 - [ ] **Avatar-11: eyes/glasses sheet** — generate and integrate eyes/glasses overlays. Keep them high-contrast and centered; test at small roster/podium sizes.
 - [ ] **Avatar-12: beards and mouths** — generate facial hair and mouth overlays after eyes/glasses, because they depend most on face alignment and small-size readability.
 

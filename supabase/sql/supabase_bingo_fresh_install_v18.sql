@@ -1645,6 +1645,26 @@ as $$
     when 'acc_witch_hat'       then 200
     when 'acc_crown'           then 300
     when 'acc_tiara'           then 300
+    when 'hair_none'            then 0
+    when 'hair_short'           then 0
+    when 'hair_buzz'            then 0
+    when 'hair_bob'             then 50
+    when 'hair_long'            then 50
+    when 'hair_ponytail'        then 50
+    when 'hair_braids'          then 75
+    when 'hair_afro'            then 200
+    when 'hair_curly'           then 100
+    when 'hair_spiky'           then 100
+    when 'hair_mohawk'          then 150
+    when 'hair_bun'             then 75
+    when 'hair_pigtails'        then 75
+    when 'hair_topknot'         then 75
+    when 'hair_bangs'           then 50
+    when 'hair_sidepart'        then 50
+    when 'hair_pompadour'       then 100
+    when 'hair_wild'            then 150
+    when 'hair_bowl'            then 50
+    when 'hair_cloud'           then 250
     else null
   end;
 $$;
