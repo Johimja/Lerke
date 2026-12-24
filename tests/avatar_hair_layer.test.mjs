@@ -39,6 +39,6 @@ for (const [key, { col, row }] of Object.entries(items)) {
 }
 
 assert.match(indexHtml, /setShopTab\('hair'\)/, 'shop needs a hair tab');
-assert.match(indexHtml, /\$\{hairLayer\}\$\{faceLayer\}\$\{accLayer\}/, 'hair must render behind face in index.html');
-assert.match(teacherHtml, /\$\{hairLayer\}\$\{faceLayer\}\$\{accLayer\}/, 'hair must render behind face in teacher.html');
+assert.match(indexHtml, /\$\{hairLayer\}\$\{faceLayer\}(?:\$\{eyesLayer\})?\$\{accLayer\}/, 'hair must render behind face in index.html');
+assert.match(teacherHtml, /\$\{hairLayer\}\$\{faceLayer\}(?:\$\{eyesLayer\})?\$\{accLayer\}/, 'hair must render behind face in teacher.html');
 console.log('avatar_hair_layer ok');

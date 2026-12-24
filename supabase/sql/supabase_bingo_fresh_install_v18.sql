@@ -1665,6 +1665,26 @@ as $$
     when 'hair_wild'            then 150
     when 'hair_bowl'            then 50
     when 'hair_cloud'           then 250
+    when 'eyes_none' then 0
+    when 'eyes_dots' then 0
+    when 'eyes_round' then 0
+    when 'eyes_big' then 25
+    when 'eyes_sleepy' then 25
+    when 'eyes_happy' then 25
+    when 'eyes_wink' then 25
+    when 'eyes_glasses_round' then 50
+    when 'eyes_glasses_square' then 50
+    when 'eyes_sunglasses' then 75
+    when 'eyes_star_glasses' then 100
+    when 'eyes_monocle' then 100
+    when 'eyes_hearts' then 75
+    when 'eyes_cateye' then 50
+    when 'eyes_goggles' then 100
+    when 'eyes_eyepatch' then 75
+    when 'eyes_cyclops' then 150
+    when 'eyes_surprised' then 25
+    when 'eyes_angry' then 25
+    when 'eyes_dizzy' then 50
     else null
   end;
 $$;

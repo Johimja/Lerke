@@ -323,6 +323,7 @@ html{scroll-behavior:smooth}
 .lerke-avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:900;font-family:'Raleway',sans-serif;color:#fff;flex-shrink:0;position:relative;user-select:none}
 .lerke-avatar-sprite{display:inline-block;position:relative;border-radius:6px;overflow:hidden;flex-shrink:0;user-select:none}
 .avatar-layer{position:absolute;top:0;left:0;width:100%;height:100%;background-image:url('media/avatar_faceshapes.png');background-repeat:no-repeat}
+.avatar-eyes-layer{position:absolute;top:0;left:0;width:100%;height:100%;background-image:url('media/avatar_eyes.png');background-repeat:no-repeat}
 .avatar-hair-layer{position:absolute;top:0;left:0;width:100%;height:100%;background-image:url('media/avatar_hair.png');background-repeat:no-repeat}
 .avatar-acc-layer{position:absolute;top:0;left:0;width:100%;height:100%;background-image:url('media/avatar_head_accessories.png');background-repeat:no-repeat}
 .avatar-tinted-layer{position:absolute;top:0;left:0;width:100%;height:100%}
@@ -1116,18 +1117,42 @@ const ACCESSORY_CATALOGUE=[
   {key:'acc_bunny_ears', label:'Kaninører',       cat:'acc', col:3,row:4,xp:100},
 ];
 
-let pendingAvatar={head:'head_basic',acc:'acc_none',hair:'hair_none',skinColor:null};
+// Sheet: media/avatar_eyes.png  1024×1280  4 cols × 5 rows (drawn above face)
+const EYES_CATALOGUE=[
+  {key:'eyes_none',label:'Ingen',cat:'eyes',col:0,row:0,xp:0},
+  {key:'eyes_dots',label:'Prikker',cat:'eyes',col:1,row:0,xp:0},
+  {key:'eyes_round',label:'Runde',cat:'eyes',col:2,row:0,xp:0},
+  {key:'eyes_big',label:'Store',cat:'eyes',col:3,row:0,xp:25},
+  {key:'eyes_sleepy',label:'Søvnig',cat:'eyes',col:0,row:1,xp:25},
+  {key:'eyes_happy',label:'Glad',cat:'eyes',col:1,row:1,xp:25},
+  {key:'eyes_wink',label:'Blunk',cat:'eyes',col:2,row:1,xp:25},
+  {key:'eyes_glasses_round',label:'Runde briller',cat:'eyes',col:3,row:1,xp:50},
+  {key:'eyes_glasses_square',label:'Firkantbriller',cat:'eyes',col:0,row:2,xp:50},
+  {key:'eyes_sunglasses',label:'Solbriller',cat:'eyes',col:1,row:2,xp:75},
+  {key:'eyes_star_glasses',label:'Stjernebriller',cat:'eyes',col:2,row:2,xp:100},
+  {key:'eyes_monocle',label:'Monokkel',cat:'eyes',col:3,row:2,xp:100},
+  {key:'eyes_hearts',label:'Hjerteøyne',cat:'eyes',col:0,row:3,xp:75},
+  {key:'eyes_cateye',label:'Kattøyne',cat:'eyes',col:1,row:3,xp:50},
+  {key:'eyes_goggles',label:'Beskyttelsesbriller',cat:'eyes',col:2,row:3,xp:100},
+  {key:'eyes_eyepatch',label:'Øyelapp',cat:'eyes',col:3,row:3,xp:75},
+  {key:'eyes_cyclops',label:'Kyklops',cat:'eyes',col:0,row:4,xp:150},
+  {key:'eyes_surprised',label:'Overrasket',cat:'eyes',col:1,row:4,xp:25},
+  {key:'eyes_angry',label:'Sint',cat:'eyes',col:2,row:4,xp:25},
+  {key:'eyes_dizzy',label:'Svimmel',cat:'eyes',col:3,row:4,xp:50}
+];
+let pendingAvatar={head:'head_basic',acc:'acc_none',hair:'hair_none',eyes:'eyes_none',skinColor:null};
 let currentShopTab='head';
 
 function _itemByKey(key){
-  return AVATAR_ITEM_CATALOGUE.find(i=>i.key===key)||ACCESSORY_CATALOGUE.find(i=>i.key===key)||HAIR_CATALOGUE.find(i=>i.key===key);
+  return AVATAR_ITEM_CATALOGUE.find(i=>i.key===key)||ACCESSORY_CATALOGUE.find(i=>i.key===key)||HAIR_CATALOGUE.find(i=>i.key===key)||EYES_CATALOGUE.find(i=>i.key===key);
 }
 function normalizeAvatarData(avatarData){
   const head=AVATAR_ITEM_CATALOGUE.find(i=>i.key===(avatarData&&avatarData.head))?avatarData.head:'head_basic';
   const acc=ACCESSORY_CATALOGUE.find(i=>i.key===(avatarData&&avatarData.acc))?avatarData.acc:'acc_none';
   const skinColor=(avatarData&&avatarData.skinColor&&/^#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?$/.test(avatarData.skinColor))?avatarData.skinColor:null;
   const hair=HAIR_CATALOGUE.find(i=>i.key===(avatarData&&avatarData.hair))?avatarData.hair:'hair_none';
-  return {head,acc,hair,skinColor};
+  const eyes=EYES_CATALOGUE.find(i=>i.key===(avatarData&&avatarData.eyes))?avatarData.eyes:'eyes_none';
+  return {head,acc,hair,eyes,skinColor};
 }
 
 function _spriteStyle(col,row,size){
@@ -1144,6 +1169,13 @@ function renderSingleSprite(col,row,size){
 function renderSingleAccSprite(col,row,size){
   return `<span class="lerke-avatar-sprite" style="width:${size}px;height:${size}px">`+
     `<span class="avatar-acc-layer" style="${_spriteStyle(col,row,size)}"></span>`+
+  `</span>`;
+}
+
+function renderSingleEyesSprite(col,row,size){
+  return `<span class="lerke-avatar-sprite" style="width:${size}px;height:${size}px">`+
+    `<span class="avatar-layer" style="${_spriteStyle(0,0,size)}"></span>`+
+    `<span class="avatar-eyes-layer" style="${_spriteStyle(col,row,size)}"></span>`+
   `</span>`;
 }
 
@@ -1173,7 +1205,10 @@ function renderAvatarCircle(avatarData,name,size){
     if(a&&a.key!=='acc_none') accLayer=`<span class="avatar-acc-layer" style="${_spriteStyle(a.col,a.row,size)}"></span>`;
     let hairLayer='';
     if(hr&&hr.key!=='hair_none') hairLayer=`<span class="avatar-hair-layer" style="${_spriteStyle(hr.col,hr.row,size)}"></span>`;
-    return `<span class="lerke-avatar-sprite" style="width:${size}px;height:${size}px">${hairLayer}${faceLayer}${accLayer}</span>`;
+    const ey=EYES_CATALOGUE.find(i=>i.key===normalized.eyes);
+    let eyesLayer='';
+    if(ey&&ey.key!=='eyes_none') eyesLayer=`<span class="avatar-eyes-layer" style="${_spriteStyle(ey.col,ey.row,size)}"></span>`;
+    return `<span class="lerke-avatar-sprite" style="width:${size}px;height:${size}px">${hairLayer}${faceLayer}${eyesLayer}${accLayer}</span>`;
   }
   // legacy fallback (old color/accessory format)
   const LEGACY_COLORS=['#e85d75','#f5934e','#f2c94c','#6fcf97','#56b4e9','#bb6bd9'];
@@ -1214,6 +1249,7 @@ function renderAvatarShop(){
     `<div class="avatar-shop-tab${currentShopTab==='head'?' active':''}" onclick="setShopTab('head')">Hode</div>`+
     `<div class="avatar-shop-tab${currentShopTab==='acc'?' active':''}" onclick="setShopTab('acc')">Tilbehør</div>`+
     `<div class="avatar-shop-tab${currentShopTab==='hair'?' active':''}" onclick="setShopTab('hair')">Hår</div>`+
+    `<div class="avatar-shop-tab${currentShopTab==='eyes'?' active':''}" onclick="setShopTab('eyes')">Øyne</div>`+
     `<div class="avatar-shop-tab${currentShopTab==='color'?' active':''}" onclick="setShopTab('color')">Farge</div>`+
   `</div>`;
   let bodyHtml;
@@ -1231,13 +1267,13 @@ function renderAvatarShop(){
       (pendingAvatar.skinColor?`<button class="avatar-shop-btn s-equip" style="margin-top:4px" onclick="clearAvatarColor()">Fjern farge (gratis)</button>`:'')+
     `</div>`;
   }else{
-    const catalogue=currentShopTab==='acc'?ACCESSORY_CATALOGUE:currentShopTab==='hair'?HAIR_CATALOGUE:AVATAR_ITEM_CATALOGUE;
+    const catalogue=currentShopTab==='acc'?ACCESSORY_CATALOGUE:currentShopTab==='hair'?HAIR_CATALOGUE:currentShopTab==='eyes'?EYES_CATALOGUE:AVATAR_ITEM_CATALOGUE;
     const itemsHtml=catalogue.map(item=>{
       const isFree=item.xp===0;
       const isOwned=isFree||unlocked.includes(item.key);
       const isEquipped=pendingAvatar[item.cat]===item.key;
       const canAfford=xp>=item.xp;
-      const preview=item.cat==='acc'?renderSingleAccSprite(item.col,item.row,52):item.cat==='hair'?renderSingleHairSprite(item.col,item.row,52):renderSingleSprite(item.col,item.row,52);
+      const preview=item.cat==='acc'?renderSingleAccSprite(item.col,item.row,52):item.cat==='hair'?renderSingleHairSprite(item.col,item.row,52):item.cat==='eyes'?renderSingleEyesSprite(item.col,item.row,52):renderSingleSprite(item.col,item.row,52);
       let btnClass,btnLabel;
       if(isEquipped){btnClass='s-equipped';btnLabel='Ibrukt';}
       else if(isOwned){btnClass='s-equip';btnLabel='Bruk';}

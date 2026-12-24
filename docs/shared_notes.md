@@ -44,6 +44,24 @@ Next tool planned: **Lerke Quiz** (after Bingo is stable).
 
 ---
 
+### 2026-12-24 — Automated: Eyes/glasses layer (Avatar-11)
+
+**What was done:**
+
+- `tools/generate_avatar_eyes.py` → `media/avatar_eyes.png` (1024×1280, 4×5 grid, 20 styles incl. `eyes_none`: dots, round, big, sleepy, happy, wink, 4 glasses types, monocle, hearts, cat-eye, goggles, eyepatch, cyclops, surprised, angry, dizzy). Drawn in dark ink (+ a few colour accents), rendered **above** the face layer, anchored at eye line y=120 / x=100,156.
+- `index.html`: `EYES_CATALOGUE` (XP 0–150), "Øyne" shop tab, `avatar_data.eyes` normalized/saved, render order hair → face → eyes → accessory.
+- `apps/bingo/teacher.html`: `EYES_CATALOGUE_T` + eyes layer in `renderAvatarCircleT`.
+- SQL: `supabase_bingo_v24_avatar_eyes_costs_patch.sql` (full `get_avatar_item_cost` incl. all head/acc/hair/eyes keys; fresh-install file updated). **NOT APPLIED** — Supabase MCP sign-in still refused.
+- `tests/avatar_eyes_layer.test.mjs` added; hair test regex relaxed for the new layer; all tests green.
+
+**Pending for Atle:** re-authorize Supabase (claude.ai connector settings), then run v22, v23, v24 in the SQL editor in that order (v24 supersedes v23's function). Until then paid hair/eyes purchases fail server-side (free items work) and `join_bingo_session` is client-gated only.
+
+**Caveats:** Eyes are dark ink only (not tintable); eyepatch strap and cyclops are rough; only eyeballed at 256px, not yet at roster size.
+
+**Next task:** Avatar-12 beards and mouths, or hair colour tinting.
+
+---
+
 ### 2026-12-23 — Automated: Hair layer (Avatar-10)
 
 **What was done:**
@@ -290,7 +308,7 @@ Next tool planned: **Lerke Quiz** (after Bingo is stable).
 - [ ] **Avatar-8: head accessories shop** — add prop item metadata, XP costs, purchase/equip logic, persistence in `avatar_data.accessory`, and teacher display support.
 - [ ] **Avatar-9: paid color changes** — add SQL RPC for color-change purchases, UI color slider/picker, per-save XP deduction, and canvas/CSS recoloring. Start with base silhouette color only, then add hair/prop colors after layered props exist.
 - [x] **Avatar-10: hair sheet** (v23 SQL pending apply) — generate and integrate about 20 hair silhouettes: 5 feminine-coded, 5 masculine-coded, 10 neutral/strange. Treat labels as style names, not gender restrictions.
-- [ ] **Avatar-11: eyes/glasses sheet** — generate and integrate eyes/glasses overlays. Keep them high-contrast and centered; test at small roster/podium sizes.
+- [x] **Avatar-11: eyes/glasses sheet** (v24 SQL pending apply) — generate and integrate eyes/glasses overlays. Keep them high-contrast and centered; test at small roster/podium sizes.
 - [ ] **Avatar-12: beards and mouths** — generate facial hair and mouth overlays after eyes/glasses, because they depend most on face alignment and small-size readability.
 
 ---
@@ -612,7 +630,7 @@ Three providers selectable in a dropdown:
 - [x] **Avatar-7: layered renderer refactor** — ACCESSORY_CATALOGUE added, `.avatar-acc-layer` CSS, `renderSingleAccSprite`, two-layer rendering in `renderAvatarCircle` and `renderAvatarCircleT`, Hode/Tilbehør shop tabs. All accessories free (xp:0) until Avatar-8. ✅
 - [x] **Avatar-8: head accessories shop** — added XP costs to accessories (SQL v20 + updated `ACCESSORY_CATALOGUE` xp values in index.html); `purchase_avatar_item` RPC already worked generically for acc_* keys, no new RPC needed. ✅
 - [x] **Avatar-9: paid color changes** — CSS mask-image tinting of face silhouette; SQL `purchase_avatar_color` RPC (25 XP, validates slot+hex); "Farge" tab in avatar shop with color picker, live preview, and free color-remove option. ✅
-- [ ] **Avatar-10+: hair, eyes/glasses, beards, mouths** — add one sheet/category at a time after the accessory layer is working.
+- [ ] **Avatar-12+: beards, mouths** (hair ✅ Avatar-10, eyes/glasses ✅ Avatar-11) — add one sheet/category at a time after the accessory layer is working.
 - [x] **Glosebingo content improvements** — cloud-saved teaching word lists (SQL v18 `teacher_word_lists`, teacher.html hybrid cloud/localStorage save/load, usage stats shown in list panel) ✅
 - [ ] **Custom winning patterns** — diagonal only, T-form, full card
 - [ ] **Team mode** — student pairs share a board

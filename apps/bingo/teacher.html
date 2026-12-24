@@ -385,6 +385,7 @@ header{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--bord
 [data-theme="light"] h1{background:linear-gradient(135deg,#c05a00,#8a1c1c);-webkit-background-clip:text;background-clip:text}
 .t-avatar-sprite{display:inline-block;position:relative;border-radius:5px;overflow:hidden;flex-shrink:0;vertical-align:middle}
 .t-avatar-layer{position:absolute;top:0;left:0;width:100%;height:100%;background-image:url('../../media/avatar_faceshapes.png');background-repeat:no-repeat}
+.t-avatar-eyes-layer{position:absolute;top:0;left:0;width:100%;height:100%;background-image:url('../../media/avatar_eyes.png');background-repeat:no-repeat}
 .t-avatar-hair-layer{position:absolute;top:0;left:0;width:100%;height:100%;background-image:url('../../media/avatar_hair.png');background-repeat:no-repeat}
 .t-avatar-acc-layer{position:absolute;top:0;left:0;width:100%;height:100%;background-image:url('../../media/avatar_head_accessories.png');background-repeat:no-repeat}
 .t-avatar-tinted-layer{position:absolute;top:0;left:0;width:100%;height:100%}
@@ -1419,6 +1420,9 @@ const AVATAR_CATALOGUE_T=[
 ];
 // Spritesheet: ../../media/avatar_head_accessories.png  1024×1280  4 cols × 5 rows  256×256/cell
 // Spritesheet: ../../media/avatar_hair.png (drawn behind face)
+const EYES_CATALOGUE_T=[
+  {key:'eyes_none',col:0,row:0},{key:'eyes_dots',col:1,row:0},{key:'eyes_round',col:2,row:0},{key:'eyes_big',col:3,row:0},{key:'eyes_sleepy',col:0,row:1},{key:'eyes_happy',col:1,row:1},{key:'eyes_wink',col:2,row:1},{key:'eyes_glasses_round',col:3,row:1},{key:'eyes_glasses_square',col:0,row:2},{key:'eyes_sunglasses',col:1,row:2},{key:'eyes_star_glasses',col:2,row:2},{key:'eyes_monocle',col:3,row:2},{key:'eyes_hearts',col:0,row:3},{key:'eyes_cateye',col:1,row:3},{key:'eyes_goggles',col:2,row:3},{key:'eyes_eyepatch',col:3,row:3},{key:'eyes_cyclops',col:0,row:4},{key:'eyes_surprised',col:1,row:4},{key:'eyes_angry',col:2,row:4},{key:'eyes_dizzy',col:3,row:4}
+];
 const HAIR_CATALOGUE_T=[
   {key:'hair_none',col:0,row:0},{key:'hair_short',col:1,row:0},{key:'hair_buzz',col:2,row:0},{key:'hair_bob',col:3,row:0},{key:'hair_long',col:0,row:1},{key:'hair_ponytail',col:1,row:1},{key:'hair_braids',col:2,row:1},{key:'hair_afro',col:3,row:1},{key:'hair_curly',col:0,row:2},{key:'hair_spiky',col:1,row:2},{key:'hair_mohawk',col:2,row:2},{key:'hair_bun',col:3,row:2},{key:'hair_pigtails',col:0,row:3},{key:'hair_topknot',col:1,row:3},{key:'hair_bangs',col:2,row:3},{key:'hair_sidepart',col:3,row:3},{key:'hair_pompadour',col:0,row:4},{key:'hair_wild',col:1,row:4},{key:'hair_bowl',col:2,row:4},{key:'hair_cloud',col:3,row:4}
 ];
@@ -1460,9 +1464,12 @@ function renderAvatarCircleT(avatarData,name,size){
     const hr=HAIR_CATALOGUE_T.find(i=>i.key===(avatarData.hair||'hair_none'));
     let hairLayer='';
     if(hr&&hr.key!=='hair_none') hairLayer=`<span class="t-avatar-hair-layer" style="${_tSpriteStyle(hr.col,hr.row,size)}"></span>`;
+    const ey=EYES_CATALOGUE_T.find(i=>i.key===(avatarData.eyes||'eyes_none'));
+    let eyesLayer='';
+    if(ey&&ey.key!=='eyes_none') eyesLayer=`<span class="t-avatar-eyes-layer" style="${_tSpriteStyle(ey.col,ey.row,size)}"></span>`;
     let accLayer='';
     if(a&&a.key!=='acc_none') accLayer=`<span class="t-avatar-acc-layer" style="${_tSpriteStyle(a.col,a.row,size)}"></span>`;
-    return `<span class="t-avatar-sprite" style="width:${size}px;height:${size}px">${hairLayer}${faceLayer}${accLayer}</span>`;
+    return `<span class="t-avatar-sprite" style="width:${size}px;height:${size}px">${hairLayer}${faceLayer}${eyesLayer}${accLayer}</span>`;
   }
   // legacy fallback
   const LEGACY=['#e85d75','#f5934e','#f2c94c','#6fcf97','#56b4e9','#bb6bd9'];
